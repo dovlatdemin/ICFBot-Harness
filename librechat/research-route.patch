@@ -1,0 +1,25 @@
+diff --git a/client/src/routes/index.tsx b/client/src/routes/index.tsx
+index b7c778d..bb30c46 100644
+--- a/client/src/routes/index.tsx
++++ b/client/src/routes/index.tsx
+@@ -63,6 +63,9 @@ const loadResponseReview = () =>
+     Component: m.default,
+   }));
+ 
++const loadClinicalSearch = () =>
++  importWithRecovery(() => import('./ClinicalSearch')).then((m) => ({ Component: m.default }));
++
+ const loadSearch = () =>
+   importWithRecovery(() => import('./Search')).then((m) => ({ Component: m.default }));
+ 
+@@ -170,6 +173,10 @@ export const router = createBrowserRouter(
+                   path: 'search',
+                   lazy: loadSearch,
+                 },
++                {
++                  path: 'research',
++                  lazy: loadClinicalSearch,
++                },
+                 {
+                   path: 'prompts',
+                   element: <Navigate to="/c/new" replace={true} />,

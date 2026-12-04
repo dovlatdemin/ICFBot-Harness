@@ -1,0 +1,78 @@
+diff --git a/client/src/hooks/Nav/useUnifiedSidebarLinks.ts b/client/src/hooks/Nav/useUnifiedSidebarLinks.ts
+index 14dda90..6bfe82a 100644
+--- a/client/src/hooks/Nav/useUnifiedSidebarLinks.ts
++++ b/client/src/hooks/Nav/useUnifiedSidebarLinks.ts
+@@ -1,6 +1,6 @@
+ import { useMemo } from 'react';
+ import { useRecoilValue } from 'recoil';
+-import { BarChart3, MessagesSquare } from 'lucide-react';
++import { BarChart3, Calculator, MessagesSquare } from 'lucide-react';
+ import { useLocation, useNavigate } from 'react-router-dom';
+ import { useUserKeyQuery } from 'librechat-data-provider/react-query';
+ import { getConfigDefaults, getEndpointField } from 'librechat-data-provider';
+@@ -11,8 +11,11 @@ import ConversationsSection from '~/components/UnifiedSidebar/ConversationsSecti
+ import useSideNavLinks from '~/hooks/Nav/useSideNavLinks';
+ import { getRoutePanelLinks } from './routePanels';
+ import { useAuthContext } from '~/hooks';
++import { lazyWithRecovery } from '~/lib/assets/lazy';
+ import store from '~/store';
+ 
++const RehabMcpPanel = lazyWithRecovery(() => import('~/components/SidePanel/RehabMcpPanel'));
++
+ const defaultInterface = getConfigDefaults().interface;
+ 
+ export default function useUnifiedSidebarLinks() {
+@@ -77,11 +80,19 @@ export default function useUnifiedSidebarLinks() {
+       Component: ConversationsSection,
+     };
+ 
++    const rehabLink: NavLink = {
++      title: 'com_nav_rehab_mcp',
++      label: '',
++      icon: Calculator,
++      id: 'rehab-mcp',
++      Component: RehabMcpPanel,
++    };
++
+     if (
+       !insightsFeatureEnabled ||
+       (!isInsightsRoute && !isInsightsAccessLoading && insightsAccess?.access !== true)
+     ) {
+-      return [conversationLink, ...sideNavLinks];
++      return [conversationLink, rehabLink, ...sideNavLinks];
+     }
+ 
+     const insightsLink: NavLink = {
+@@ -100,7 +111,7 @@ export default function useUnifiedSidebarLinks() {
+     const nextLinks = [...sideNavLinks];
+     nextLinks.splice(mcpIndex >= 0 ? mcpIndex + 1 : nextLinks.length, 0, insightsLink);
+ 
+-    return [conversationLink, ...nextLinks];
++    return [conversationLink, rehabLink, ...nextLinks];
+   }, [
+     insightsAccess?.access,
+     insightsFeatureEnabled,
+diff --git a/client/src/locales/en/translation.json b/client/src/locales/en/translation.json
+index ece65bf..9149cb9 100644
+--- a/client/src/locales/en/translation.json
++++ b/client/src/locales/en/translation.json
+@@ -1201,6 +1201,7 @@
+   "com_nav_setting_chat": "Chat",
+   "com_nav_setting_delay": "Delay (s)",
+   "com_nav_setting_general": "General",
++  "com_nav_rehab_mcp": "MCP Scales",
+   "com_nav_setting_mcp": "MCP Settings",
+   "com_nav_setting_speech": "Speech",
+   "com_nav_settings": "Settings",
+diff --git a/client/src/locales/ru/translation.json b/client/src/locales/ru/translation.json
+index 27a4a93..bf14428 100644
+--- a/client/src/locales/ru/translation.json
++++ b/client/src/locales/ru/translation.json
+@@ -551,6 +551,7 @@
+   "com_nav_setting_chat": "Чат",
+   "com_nav_setting_delay": "Задержка (сек.)",
+   "com_nav_setting_general": "Общие",
++  "com_nav_rehab_mcp": "Шкалы MCP",
+   "com_nav_setting_mcp": "Настройки MCP",
+   "com_nav_setting_speech": "Голос",
+   "com_nav_settings": "Настройки",

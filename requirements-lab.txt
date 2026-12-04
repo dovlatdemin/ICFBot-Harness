@@ -1,0 +1,14 @@
+jupyterlab>=4,<5
+ipykernel
+nbformat
+matplotlib
+numpy
+pandas
+onnxruntime
+PyYAML
+PyMuPDF>=1.25,<2
+pillow
+tesserocr==2.13.0
+natasha==1.6.0
+rapidfuzz
+psutil

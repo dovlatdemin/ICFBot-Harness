@@ -1,0 +1,14 @@
+streamlit>=1.67,<2
+tesserocr==2.13.0
+PyMuPDF>=1.25,<2
+natasha==1.6.0
+pillow
+requests
+psutil
+rapidfuzz
+python-dotenv>=1,<2
+mcp>=1.30,<2
+jsonschema>=4,<5
+rank-bm25==0.2.2
+snowballstemmer>=2,<4
+

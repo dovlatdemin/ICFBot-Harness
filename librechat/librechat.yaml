@@ -1,0 +1,60 @@
+version: 1.3.19
+
+interface:
+  modelSelect: true
+  parameters: false
+  presets: false
+  agents: false
+  prompts: false
+  skills:
+    use: true
+
+mcpServers:
+  clinical:
+    type: stdio
+    command: python.exe
+    args: ['${ICFBOT_RESEARCH_TOOLS}']
+    startup: true
+    timeout: 50000
+  rehab:
+    type: stdio
+    command: python.exe
+    args: ['-X', 'utf8', '${ICFBOT_REHAB_TOOLS}']
+    startup: true
+    timeout: 15000
+
+fileConfig:
+  endpoints:
+    ICFBot:
+      disabled: true
+    default:
+      disabled: true
+
+modelSpecs:
+  enforce: true
+  list:
+    - name: deepseek
+      label: DeepSeek Flash
+      default: true
+      preset:
+        endpoint: ICFBot
+        model: deepseek
+    - name: alice
+      label: Alice AI
+      preset:
+        endpoint: ICFBot
+        model: alice
+
+endpoints:
+  agents:
+    disableBuilder: true
+    capabilities: [skills, tools]
+  custom:
+    - name: ICFBot
+      apiKey: '${ICFBOT_BRIDGE_KEY}'
+      baseURL: http://127.0.0.1:18765/v1
+      models:
+        default: [deepseek, alice]
+        fetch: false
+      titleConvo: false
+      summarize: false

@@ -1,0 +1,55 @@
+<button type="button" class="lc-microphone lc-static-Mic" aria-label="Голосовой ввод"
+        title="Голосовой ввод" aria-pressed="false"></button>
+<div class="lc-microphone-status" role="status" hidden></div>
+<script>
+for (const button of document.querySelectorAll(".lc-microphone:not([data-bound])")) {
+  button.dataset.bound = "true";
+  const status = button.nextElementSibling;
+  const show = (message) => {
+    status.textContent = message;
+    status.hidden = !message;
+  };
+  let recognition;
+  button.addEventListener("click", async () => {
+    if (recognition) {
+      recognition.stop();
+      return;
+    }
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const lang = "ru-RU";
+    try {
+      if (!Speech || !("processLocally" in Speech.prototype) || !Speech.available ||
+          await Speech.available({langs: [lang], processLocally: true}) !== "available") {
+        show("Локальный голосовой ввод недоступен.");
+        return;
+      }
+      recognition = new Speech();
+      recognition.lang = lang;
+      recognition.processLocally = true;
+      recognition.onresult = (event) => {
+        if (!button.isConnected) return;
+        const composer = document.querySelector(".st-key-composer textarea");
+        const text = event.results[event.resultIndex][0].transcript.trim();
+        if (!composer || !text) return;
+        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
+        setter.call(composer, [composer.value.trimEnd(), text].filter(Boolean).join(" "));
+        composer.dispatchEvent(new Event("input", {bubbles: true}));
+        composer.focus();
+      };
+      recognition.onerror = () => show("Не удалось распознать речь локально.");
+      recognition.onend = () => {
+        recognition = undefined;
+        button.setAttribute("aria-pressed", "false");
+        if (status.textContent === "Слушаю…") show("");
+      };
+      recognition.start();
+      button.setAttribute("aria-pressed", "true");
+      show("Слушаю…");
+    } catch {
+      recognition = undefined;
+      button.setAttribute("aria-pressed", "false");
+      show("Локальный голосовой ввод недоступен.");
+    }
+  });
+}
+</script>

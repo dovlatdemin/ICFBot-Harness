@@ -1,0 +1,9 @@
+diff --git a/client/src/lib/rum/privacy.ts b/client/src/lib/rum/privacy.ts
+--- a/client/src/lib/rum/privacy.ts
++++ b/client/src/lib/rum/privacy.ts
+@@ -24,4 +24,5 @@
+   /\/oauth\/(?:google|facebook|openid|github|discord|apple|saml)(?:\/callback)?\/?$/i,
+   /\/api\/(?:auth|keys|api-keys)(?:\/|$)/i,
++  /\/api\/icfbot\/(?:harness|prepare|redact)(?:\/|$)/i,
+   /\/api\/user\/(?:verify|email)(?:\/|$)/i,
+   /\/api\/user\/(?:plugins|delete)\/?$/i,

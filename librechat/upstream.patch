@@ -1,0 +1,92 @@
+diff --git a/api/server/index.js b/api/server/index.js
+index e389450..9c9b36c 100644
+--- a/api/server/index.js
++++ b/api/server/index.js
+@@ -483,6 +483,7 @@ const startServer = async () => {
+   app.use('/api/models', routes.models);
+   app.use('/api/config', preAuthTenantMiddleware, optionalJwtAuth, routes.config);
+   app.use('/api/assistants', routes.assistants);
++  app.use('/api/icfbot', require('./routes/clinical-route.cjs'));
+   app.use('/api/files', await routes.files.initialize());
+   app.use(
+     '/images/',
+diff --git a/client/src/components/Chat/Input/ChatForm.tsx b/client/src/components/Chat/Input/ChatForm.tsx
+index 0eab016..956af54 100644
+--- a/client/src/components/Chat/Input/ChatForm.tsx
++++ b/client/src/components/Chat/Input/ChatForm.tsx
+@@ -79,6 +79,7 @@ import useHasAccess from '~/hooks/Roles/useHasAccess';
+ import useDictation from '~/hooks/Input/useDictation';
+ import { useGetStartupConfig } from '~/data-provider';
+ import { lazyWithRecovery } from '~/lib/assets/lazy';
++import ClinicalDocument, { clinicalText } from './ClinicalDocument';
+ import TextareaHeader from './TextareaHeader';
+ import AutoPlayAudio from './AutoPlayAudio';
+ import { mainTextareaId } from '~/common';
+@@ -160,6 +161,9 @@ const ChatForm = memo(function ChatForm({
+   handleStopGenerating,
+   stopGenerating,
+ }: ChatFormProps) {
++  const checkingRef = useRef(false);
++  const currentConversationRef = useRef('');
++  const [clinicalStatus, setClinicalStatus] = useState('');
+   const submitButtonRef = useRef<HTMLButtonElement>(null);
+   const textAreaRef = useRef<HTMLTextAreaElement>(null);
+   const approvalTriggerRef = useRef<HTMLButtonElement>(null);
+@@ -217,6 +221,7 @@ const ChatForm = memo(function ChatForm({
+     () => conversation?.conversationId ?? Constants.NEW_CONVO,
+     [conversation?.conversationId],
+   );
++  currentConversationRef.current = conversationId;
+   const isNewConversation = conversationId === '' || conversationId === Constants.NEW_CONVO;
+   /**
+    * The quote feature merges excerpts server-side in `BaseClient.sendMessage`,
+@@ -666,9 +671,26 @@ const ChatForm = memo(function ChatForm({
+ 
+   return (
+     <ComposerFrame
+-      onSubmit={methods.handleSubmit((data) => {
+-        if (!isPreparingFromUrl && submitComposerText(data) !== false) {
+-          clearSettingsError();
++      onSubmit={methods.handleSubmit(async (data) => {
++        const text = data.text?.trim();
++        if (checkingRef.current || isPreparingFromUrl || !text) return;
++        checkingRef.current = true;
++        setClinicalStatus('');
++        try {
++          const clean = await clinicalText('redact', text);
++          if (currentConversationRef.current !== conversationId || methods.getValues('text') !== data.text) return;
++          if (clean !== text) {
++            methods.setValue('text', clean, { shouldValidate: true, shouldDirty: true });
++            setClinicalStatus('Текст обезличен. Проверьте его и отправьте ещё раз.');
++            return;
++          }
++          if (submitComposerText(data) !== false) clearSettingsError();
++        } catch (error) {
++          if (currentConversationRef.current === conversationId) {
++            setClinicalStatus(error instanceof Error ? error.message : 'Не удалось проверить текст.');
++          }
++        } finally {
++          checkingRef.current = false;
+         }
+       })}
+       direction={chatDirection}
+@@ -772,6 +794,19 @@ const ChatForm = memo(function ChatForm({
+         />
+       }
+     >
++      <ClinicalDocument
++        key={conversationId}
++        disabled={disableInputs || routePending || !endpoint}
++        onInsert={(text) => {
++          const draft = methods.getValues('text')?.trim();
++          methods.setValue('text', draft ? draft + '\n\n' + text : text, {
++            shouldValidate: true,
++            shouldDirty: true,
++          });
++          focusTextArea();
++        }}
++      />
++      {clinicalStatus && <p role="status" className="text-text-secondary px-5 pb-2 text-sm">{clinicalStatus}</p>}
+       <TextareaHeader addedConvo={addedConvo} setAddedConvo={setAddedConvo} />
+       <Tray
+         items={composerItems}

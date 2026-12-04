@@ -1,0 +1,53 @@
+diff --git a/api/server/routes/agents/chat.js b/api/server/routes/agents/chat.js
+--- a/api/server/routes/agents/chat.js
++++ b/api/server/routes/agents/chat.js
+@@ -24,6 +24,7 @@
+ const AgentController = require('~/server/controllers/agents/request');
+ const ResumeController = require('~/server/controllers/agents/resume');
+ const addTitle = require('~/server/services/Endpoints/agents/title');
++const initializeHarnessTurn = require('./harness-chat.cjs');
+ const { getFiles, getRoleByName } = require('~/models');
+ 
+ const router = express.Router();
+@@ -63,7 +64,9 @@
+ router.use(buildEndpointOption);
+ 
+ const controller = async (req, res, next) => {
+-  await AgentController(req, res, next, initializeClient, addTitle);
++  await AgentController(
++    req, res, next, (options) => initializeHarnessTurn(options, initializeClient), addTitle,
++  );
+ };
+ 
+ const resumeController = async (req, res, next) => {
+diff --git a/client/src/components/Chat/Messages/Content/MarkdownComponents.tsx b/client/src/components/Chat/Messages/Content/MarkdownComponents.tsx
+--- a/client/src/components/Chat/Messages/Content/MarkdownComponents.tsx
++++ b/client/src/components/Chat/Messages/Content/MarkdownComponents.tsx
+@@ -12,6 +12,7 @@
+ import { useMessagePartsHost } from '~/Providers/MessagePartsHostContext';
+ import { useCodeBlockContext, useMediaContext } from '~/Providers';
+ import CodeBlock from '~/components/Messages/Content/CodeBlock';
++import HarnessMessage from './HarnessMessage';
+ import useHasAccess from '~/hooks/Roles/useHasAccess';
+ import { useFileDownload } from '~/data-provider';
+ import { useLocalize } from '~/hooks';
+@@ -57,6 +58,9 @@
+     resetCounter();
+   }, [children, resetCounter]);
+ 
++  if (lang === 'icfharness') {
++    return <HarnessMessage runId={String(children).trim()} />;
++  }
+   if (isMath) {
+     return <>{children}</>;
+   } else if (isMermaid) {
+@@ -92,6 +96,9 @@
+   const match = /language-(\w+)/.exec(className ?? '');
+   const lang = match && match[1];
+ 
++  if (lang === 'icfharness') {
++    return <HarnessMessage runId={String(children).trim()} />;
++  }
+   if (lang === 'math') {
+     return children;
+   } else if (lang === 'mermaid') {

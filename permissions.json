@@ -1,0 +1,6 @@
+{
+  "search_rag": "allow",
+  "search_icf_apiros": "allow",
+  "search_pubmed": "ask",
+  "prescribe_treatment": "deny"
+}

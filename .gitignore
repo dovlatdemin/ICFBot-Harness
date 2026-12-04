@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+
+private/
+bench_data/
+results/
+public_ocr_data/
+.librechat/
